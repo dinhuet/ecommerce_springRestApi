@@ -1,5 +1,7 @@
 package com.dinh.main.service;
 
+import com.dinh.main.exception.AppException;
+import com.dinh.main.exception.ErrorCode;
 import com.dinh.main.models.User;
 import com.dinh.main.models.dto.RegisterDTO;
 import com.dinh.main.repository.UserRepository;
@@ -35,7 +37,7 @@ public class UserService {
     }
 
     public User findById(Long id) {
-        return userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        return userRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
     }
 
     public void deleteById(Long id) {

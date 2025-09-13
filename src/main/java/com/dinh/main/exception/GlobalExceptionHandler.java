@@ -1,26 +1,51 @@
 package com.dinh.main.exception;
 
+import com.dinh.main.models.dto.ApiResponse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@ControllerAdvice
+import java.util.Objects;
+
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<String> handleEntityNotFoundException(EntityNotFoundException ex){
-        return ResponseEntity.badRequest().body(ex.getMessage());
-    }
-
     @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntimeException(RuntimeException ex){
-        return ResponseEntity.badRequest().body(ex.getMessage());
+    public ResponseEntity<ApiResponse<Object>> handleRuntimeException(RuntimeException ex){
+        ApiResponse<Object> response = new ApiResponse<>();
+        response.setCode(ErrorCode.UNCATEGORIZED_ERROR.getCode());
+        response.setMessage(ErrorCode.UNCATEGORIZED_ERROR.getMessage());
+        return ResponseEntity.badRequest().body(response);
     }
 
-//    @ExceptionHandler(ConstraintViolationException.class)
-//    public ResponseEntity<String> handleConstraintViolationException(ConstraintViolationException ex){
-//        return ResponseEntity.badRequest().body(ex.getMessage());
-//    }
+    @ExceptionHandler(AppException.class)
+    public ResponseEntity<ApiResponse<Object>> handleAppException(AppException ex){
+        ErrorCode error = ex.getError();
+
+        ApiResponse<Object> response = new ApiResponse<>();
+        response.setCode(error.getCode());
+        response.setMessage(error.getMessage());
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex){
+        ApiResponse<Object> response = new ApiResponse<>();
+
+        String enumKey = ex.getFieldError().getDefaultMessage();
+
+
+        ErrorCode errorCode = ErrorCode.INVALID_KEY;
+        errorCode = ErrorCode.valueOf(enumKey);
+
+        response.setCode(errorCode.getCode());
+        response.setMessage(errorCode.getMessage());
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
 }

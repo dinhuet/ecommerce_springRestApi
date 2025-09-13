@@ -1,6 +1,9 @@
 package com.dinh.main.controller.client;
 
+import com.dinh.main.exception.AppException;
+import com.dinh.main.exception.ErrorCode;
 import com.dinh.main.models.User;
+import com.dinh.main.models.dto.ApiResponse;
 import com.dinh.main.models.dto.RegisterDTO;
 import com.dinh.main.models.dto.UserUpdateRequest;
 import com.dinh.main.service.RoleService;
@@ -10,6 +13,7 @@ import jakarta.validation.ValidationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -28,21 +32,24 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterDTO userDto, BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            Map<String, String> errors = new HashMap<>();
-            bindingResult.getFieldErrors().forEach(err -> {
-                errors.put(err.getField(), err.getDefaultMessage());
-            });
-            return ResponseEntity.badRequest().body(errors);
+    public ResponseEntity<ApiResponse<User>> register(@Valid @RequestBody RegisterDTO userDto) {
+        ApiResponse<User> response = new ApiResponse<>();
+
+        if (userService.existsByEmail(userDto.getEmail())) {
+            throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
+        if (!userDto.getPassword().equals(userDto.getConfirmPassword())) {
+            throw new AppException(ErrorCode.PASSWORD_NOT_MATCH);
+        }
 
         User user = userService.registerDtoToUser(userDto);
 
         user.setRole(roleService.findRoleByName("USER"));
         userService.save(user);
-        return ResponseEntity.ok(user);
+
+        response.setResult(user);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping

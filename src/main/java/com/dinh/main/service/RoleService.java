@@ -1,5 +1,7 @@
 package com.dinh.main.service;
 
+import com.dinh.main.exception.AppException;
+import com.dinh.main.exception.ErrorCode;
 import com.dinh.main.models.Role;
 import com.dinh.main.repository.RoleRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -15,6 +17,6 @@ public class RoleService {
     }
 
     public Role findRoleByName(String name) {
-        return roleRepository.findByName(name).orElseThrow(()->new EntityNotFoundException("Not found Role"));
+        return roleRepository.findByName(name).orElseThrow(()->new AppException(ErrorCode.USER_NOTFOUND));
     }
 }

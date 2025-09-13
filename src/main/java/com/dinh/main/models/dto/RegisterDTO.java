@@ -5,18 +5,18 @@ import com.dinh.main.validator.RegisterChecked;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 
-@RegisterChecked
+//@RegisterChecked
 public class RegisterDTO {
 
-    @Size(min = 3, max = 15, message = "FirstName phải có tối thiểu 3 ký tự")
+    @Size(min = 3, max = 15, message = "USERNAME_INVALID")
     private String firstname;
 
     private String lastname;
 
-    @Email(message = "Email không hợp lệ", regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    @Email(message = "EMAIL_INVALID", regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     private String email;
 
-    @Size(min = 6, message = "Password phải có tối thiểu 6 ký tự")
+    @Size(min = 6, message = "PASSWORD_INVALID")
     private String password;
 
     private String confirmPassword;

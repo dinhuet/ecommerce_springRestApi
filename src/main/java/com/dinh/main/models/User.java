@@ -14,7 +14,7 @@ public class User {
     private Long id;
 
 
-    @Email(message = "Email không hợp lệ")
+    @Email(message = "EMAIL_INVALID")
     @NotBlank
     private String email;
 
