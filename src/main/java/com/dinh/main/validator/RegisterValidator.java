@@ -1,6 +1,6 @@
 package com.dinh.main.validator;
 
-import com.dinh.main.models.dto.RegisterDTO;
+import com.dinh.main.models.dto.request.RegisterDTO;
 import com.dinh.main.service.UserService;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

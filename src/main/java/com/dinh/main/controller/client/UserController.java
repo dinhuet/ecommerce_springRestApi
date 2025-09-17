@@ -2,38 +2,45 @@ package com.dinh.main.controller.client;
 
 import com.dinh.main.exception.AppException;
 import com.dinh.main.exception.ErrorCode;
+import com.dinh.main.mapper.UserMapper;
 import com.dinh.main.models.User;
-import com.dinh.main.models.dto.ApiResponse;
-import com.dinh.main.models.dto.RegisterDTO;
-import com.dinh.main.models.dto.UserUpdateRequest;
+import com.dinh.main.models.dto.request.ApiResponse;
+import com.dinh.main.models.dto.request.RegisterDTO;
+import com.dinh.main.models.dto.request.UserUpdateRequest;
+import com.dinh.main.models.dto.response.UserResponse;
 import com.dinh.main.service.RoleService;
 import com.dinh.main.service.UserService;
 import jakarta.validation.Valid;
-import jakarta.validation.ValidationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestClient;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/users")
 public class UserController {
     private final UserService userService;
     private final RoleService roleService;
+    private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
+    private final RestClient.Builder builder;
 
-    public UserController(UserService userService, RoleService roleService) {
+    public UserController(UserService userService, RoleService roleService, PasswordEncoder passwordEncoder, UserMapper userMapper, RestClient.Builder builder) {
         this.userService = userService;
         this.roleService = roleService;
+        this.passwordEncoder = passwordEncoder;
+        this.userMapper = userMapper;
+        this.builder = builder;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<User>> register(@Valid @RequestBody RegisterDTO userDto) {
-        ApiResponse<User> response = new ApiResponse<>();
+    public ApiResponse<UserResponse> register(@Valid @RequestBody RegisterDTO userDto) {
 
         if (userService.existsByEmail(userDto.getEmail())) {
             throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
@@ -43,37 +50,53 @@ public class UserController {
             throw new AppException(ErrorCode.PASSWORD_NOT_MATCH);
         }
 
-        User user = userService.registerDtoToUser(userDto);
+        User user = userMapper.registerDtoToUser(userDto);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        user.setRole(roleService.findRoleByName("USER"));
-        userService.save(user);
+        return ApiResponse.<UserResponse>builder()
+                .code(200)
+                .result(userService.save(user))
+                .build();
 
-        response.setResult(user);
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> findAll() {
-        return ResponseEntity.ok(userService.findAll());
+    public ApiResponse<List<UserResponse>> findAll() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        log.info("Username : {}", authentication.getName());
+        log.info("Username : {}", authentication.getAuthorities());
+
+        return ApiResponse.<List<UserResponse>>builder()
+                .code(200)
+                .result(userService.findAll())
+                .build();
     }
 
+    @GetMapping("/myInfo")
+    public ApiResponse<UserResponse> getMyInfo() {
+        return ApiResponse.<UserResponse>builder()
+                .code(200)
+                .result(userService.getMyInfo())
+                .build();
+    }
+
+
     @GetMapping("/{userId}")
-    public ResponseEntity<User> findById(@PathVariable Long userId) {
-        return ResponseEntity.ok(userService.findById(userId));
+    public ApiResponse<UserResponse> findById(@PathVariable Long userId) {
+        return ApiResponse.<UserResponse>builder()
+                .code(200)
+                .result(userService.findById(userId))
+                .build();
     }
 
     @PutMapping("/{userId}")
-    public ResponseEntity<User> updateUser(@PathVariable Long userId,
+    public ApiResponse<UserResponse> updateUser(@PathVariable Long userId,
                                            @RequestBody UserUpdateRequest request) {
-        User user = userService.findById(userId);
-
-        user.setFullName(request.getFirstname() + " " + request.getLastname());
-        user.setPassword(request.getPassword());
-        user.setAddress(request.getAddress());
-        user.setPhone(request.getPhone());
-
-        userService.save(user);
-        return ResponseEntity.ok(user);
+        return ApiResponse.<UserResponse>builder()
+                .code(200)
+                .result(userService.updateUser(userId, request))
+                .build();
     }
 
     @DeleteMapping("/{userId}")

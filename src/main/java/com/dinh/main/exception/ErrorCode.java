@@ -10,6 +10,9 @@ public enum ErrorCode {
     PASSWORD_NOT_MATCH(1006, "ConfirmPassword is not match"),
     USERNAME_INVALID(1007, "Username phải có tối thiểu 3 kí tự"),
     INVALID_KEY(1008, "Invalid key"),
+    UNAUTHENTICATED(1009, "Unauthenticated"),
+    ROLE_NOTFOUND(1010, "Role not found"),
+
     ;
 
     ErrorCode(int code, String message) {

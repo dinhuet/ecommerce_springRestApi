@@ -1,4 +1,4 @@
-package com.dinh.main.models.dto;
+package com.dinh.main.models.dto.request;
 
 public class UserUpdateRequest {
     private String firstname;

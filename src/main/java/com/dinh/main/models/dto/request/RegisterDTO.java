@@ -1,7 +1,6 @@
-package com.dinh.main.models.dto;
+package com.dinh.main.models.dto.request;
 
 
-import com.dinh.main.validator.RegisterChecked;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 

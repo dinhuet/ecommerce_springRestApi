@@ -14,3 +14,6 @@ spring:
 
 server:
   port: 8080
+
+jwt:
+  signerKey : "Q+W+8at86K9vMPRa3ZZEHWOL6wiQzDmNS0X9Wu8omL2h5qgfIIb0oEchMm+v49MP"
